@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hobby Database</title>
+  <style>
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      padding: 40px;
+      background: #8f4696;
+      color: #000000;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 2.2rem;
+      color: #e3dae6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    th {
+      background: #a667b3;
+      color: white;
+      padding: 14px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+      font-size: 0.95rem;
+    }
+
+    tr:hover td {
+      background: #f9f9ff;
+      transition: 0.3s;
+    }
+
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.3s;
+    }
+
+    .delete-btn {
+      background: #ff4d4d;
+      color: white;
+    }
+
+    .delete-btn:hover {
+      background: #e60000;
+    }
+
+    .edit-btn {
+      background: #ffa502;
+      color: white;
+    }
+
+    .edit-btn:hover {
+      background: #cc8400;
+    }
+
+    .save-btn {
+      background: #2ed573;
+      color: white;
+    }
+
+    .save-btn:hover {
+      background: #28b463;
+    }
+
+    input, textarea {
+      width: 95%;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #6a82fb;
+      box-shadow: 0 0 5px rgba(106,130,251,0.4);
+    }
+  </style>
+</head>
+<body>
+  <h1>Hobbies Database</h1>
+  <table id="dataTable">
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Hobby</th>
+      <th>Reason</th>
+      <th>Action</th>
+    </tr>
+  </table>
+
+  <script>
+    function loadData() {
+      const table = document.getElementById("dataTable");
+      const hobbies = JSON.parse(localStorage.getItem("hobbies")) || [];
+
+      table.innerHTML = `
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Hobby</th>
+          <th>Reason</th>
+          <th>Action</th>
+        </tr>
+      `;
+
+      hobbies.forEach((item, index) => {
+        const row = table.insertRow();
+        row.insertCell(0).textContent = item.name;
+        row.insertCell(1).textContent = item.email;
+        row.insertCell(2).textContent = item.hobby;
+        row.insertCell(3).textContent = item.reason;
+
+        const actionCell = row.insertCell(4);
+
+        // Edit button
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "edit-btn";
+        editBtn.onclick = () => editEntry(index, row, item);
+        actionCell.appendChild(editBtn);
+
+        // Delete button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = () => deleteEntry(index);
+        actionCell.appendChild(deleteBtn);
+      });
+    }
+
+    function deleteEntry(index) {
+      let hobbies = JSON.parse(localStorage.getItem("hobbies")) || [];
+      hobbies.splice(index, 1);
+      localStorage.setItem("hobbies", JSON.stringify(hobbies));
+      loadData();
+    }
+
+    function editEntry(index, row, item) {
+      row.cells[0].innerHTML = `<input type="text" id="editName${index}" value="${item.name}">`;
+      row.cells[1].innerHTML = `<input type="email" id="editEmail${index}" value="${item.email}">`;
+      row.cells[2].innerHTML = `<input type="text" id="editHobby${index}" value="${item.hobby}">`;
+      row.cells[3].innerHTML = `<textarea id="editReason${index}">${item.reason}</textarea>`;
+
+      const actionCell = row.cells[4];
+      actionCell.innerHTML = "";
+
+      const saveBtn = document.createElement("button");
+      saveBtn.textContent = "Save";
+      saveBtn.className = "save-btn";
+      saveBtn.onclick = () => saveEdit(index);
+      actionCell.appendChild(saveBtn);
+    }
+
+    function saveEdit(index) {
+      let hobbies = JSON.parse(localStorage.getItem("hobbies")) || [];
+
+      const updated = {
+        name: document.getElementById(`editName${index}`).value,
+        email: document.getElementById(`editEmail${index}`).value,
+        hobby: document.getElementById(`editHobby${index}`).value,
+        reason: document.getElementById(`editReason${index}`).value
+      };
+
+      hobbies[index] = updated;
+      localStorage.setItem("hobbies", JSON.stringify(hobbies));
+      loadData();
+    }
+
+    window.onload = loadData;
+  </script>
+</body>
+</html>
